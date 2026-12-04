@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: storefront_vault_test
+          POSTGRES_USER: vault
+          POSTGRES_PASSWORD: vault-test
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd="pg_isready -U vault -d storefront_vault_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_DRIVER: pg
+      DATABASE_URL: postgresql://vault:vault-test@127.0.0.1:54329/storefront_vault_test
+      PGSSL: "false"
+      NODE_ENV: test
+      JWT_SECRET: ci-test-jwt-secret-0123456789abcdef0123456789abcdef
+      CERT_SIGNING_PRIVATE_KEY: ""
+      CERT_SIGNING_PUBLIC_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+      - name: Install server
+        working-directory: server
+        run: npm ci
+      - name: npm audit server
+        working-directory: server
+        run: npm audit --omit=dev
+      - name: Run server tests
+        working-directory: server
+        run: npm test
+      - name: Install client
+        working-directory: client
+        run: npm ci
+      - name: npm audit client
+        working-directory: client
+        run: npm audit --omit=dev
+      - name: Test and build client
+        working-directory: client
+        run: npm run test -- --run && npm run build
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v3
