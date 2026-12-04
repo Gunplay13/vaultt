@@ -77,3 +77,4 @@ The API serves `client/dist` itself. Put it behind HTTPS (the session cookie is 
 - `/api/status` remains the public status payload for uptime monitors.
 - HTTP and application events use structured JSON logs. Set `ERROR_TRACKING_WEBHOOK_URL` and optional `ERROR_TRACKING_WEBHOOK_KEY` to forward application and failed webhook errors to a centralized incident system.
 - GitHub Actions provides PostgreSQL-backed test infrastructure, `npm audit --omit=dev`, CodeQL, client tests/build, and server tests. Set repository secrets and real provider credentials only in deployment environments; never in CI for mocked tests.
+# vaultt
