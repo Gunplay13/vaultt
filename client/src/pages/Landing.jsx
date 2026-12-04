@@ -10,22 +10,28 @@ import OnboardingVideo from '../components/OnboardingVideo.jsx';
 
 const NAV = [['services', 'Services'], ['fees', 'Fees'], ['logistics', 'Logistics'], ['trust', 'Trust'], ['insights', 'Guides'], ['faq', 'FAQ'], ['contact', 'Contact']];
 const COMPLIANCE = {
-  companyName: import.meta.env.VITE_COMPANY_NAME || 'Legal entity name pending verification',
-  companyNumber: import.meta.env.VITE_COMPANY_NUMBER || 'Pending Companies House verification',
-  registeredOffice: import.meta.env.VITE_REGISTERED_OFFICE || 'Pending registered-office verification',
-  vatNumber: import.meta.env.VITE_VAT_NUMBER || 'Not registered / pending verification',
-  icoNumber: import.meta.env.VITE_ICO_NUMBER || 'Pending ICO verification',
-  amlSupervisor: import.meta.env.VITE_AML_SUPERVISOR || 'Pending AML supervisor verification',
-  mlro: import.meta.env.VITE_MLRO_NAME || 'Pending MLRO appointment',
-  carriers: import.meta.env.VITE_ARMOUR_CARRIERS || 'Contracted carriers pending publication',
-  xrfPartner: import.meta.env.VITE_XRF_PARTNER || 'Independent assay partner pending approval',
-  auditor: import.meta.env.VITE_VAULT_AUDITOR || 'Independent vault auditor pending approval',
-  insuranceBroker: import.meta.env.VITE_INSURANCE_BROKER || 'Insurance broker pending approval',
-  insurer: import.meta.env.VITE_INSURER || 'Insurer and confirmed limits pending approval',
-  officeAddress: import.meta.env.VITE_OFFICE_ADDRESS || 'Address pending verification',
-  contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'Email pending verification',
-  contactPhone: import.meta.env.VITE_CONTACT_PHONE || 'Phone pending verification'
+  companyName: import.meta.env.VITE_COMPANY_NAME || '',
+  companyNumber: import.meta.env.VITE_COMPANY_NUMBER || '',
+  registeredOffice: import.meta.env.VITE_REGISTERED_OFFICE || '',
+  vatNumber: import.meta.env.VITE_VAT_NUMBER || '',
+  icoNumber: import.meta.env.VITE_ICO_NUMBER || '',
+  amlSupervisor: import.meta.env.VITE_AML_SUPERVISOR || '',
+  mlro: import.meta.env.VITE_MLRO_NAME || '',
+  carriers: import.meta.env.VITE_ARMOUR_CARRIERS || '',
+  xrfPartner: import.meta.env.VITE_XRF_PARTNER || '',
+  auditor: import.meta.env.VITE_VAULT_AUDITOR || '',
+  insuranceBroker: import.meta.env.VITE_INSURANCE_BROKER || '',
+  insurer: import.meta.env.VITE_INSURER || '',
+  officeAddress: import.meta.env.VITE_OFFICE_ADDRESS || '',
+  contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'nickjim02@gmail.com',
+  contactPhone: import.meta.env.VITE_CONTACT_PHONE || '98765678998'
 };
+const PARTNERS = [
+  ['Independent XRF assay', COMPLIANCE.xrfPartner],
+  ['Third-party vault auditor', COMPLIANCE.auditor],
+  ['Insurance broker', COMPLIANCE.insuranceBroker],
+  ['Insurer / syndicate', COMPLIANCE.insurer]
+].filter(([, value]) => value);
 
 const SERVICES = [
   ['Allocated Gold & Bullion', 'Individually allocated bars and legal-tender coins held in dedicated UK compartments, listed by serial number.'],
@@ -138,7 +144,7 @@ export default function Landing() {
         <div className="mt-10"><OnboardingVideo /></div>
       </Section>
 
-      <Section id="fees" alt><Head eyebrow="Transparent pricing" title="Fee schedule & custody calculator" sub="Baseline rates are published below. Institutional and bespoke mandates are quoted individually." />
+      <Section id="fees" alt><Head eyebrow="Transparent pricing" title="Fee schedule & custody calculator" sub="Illustrative estimates only; confirm actual commercial terms in the signed custody agreement." />
         <p className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-100">Commercial terms are subject to written agreement and solicitor-approved contractual documents.</p>
         <FeeCalculator /></Section>
 
@@ -146,21 +152,20 @@ export default function Landing() {
         <div className="mb-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{STEPS.map(([t, d], i) => <div key={t} className="card"><span className="mb-3 inline-block rounded-full bg-slate-900 px-3 py-1 text-xs font-bold text-amber-400">{i + 1}</span><h3 className="font-bold">{t}</h3><p className="muted mt-1.5 text-sm">{d}</p></div>)}</div>
         <div className="card overflow-x-auto !p-0"><table className="w-full text-left text-sm"><thead className="bg-slate-50 dark:bg-slate-900/50"><tr><th className="th">Route</th><th className="th">Target timing after verified instruction</th><th className="th">Notes</th></tr></thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-700">{TURNAROUND.map((r) => <tr key={r[0]}><td className="td font-semibold">{r[0]}</td><td className="td">{r[1]}</td><td className="td muted">{r[2]}</td></tr>)}</tbody></table>
-          <p className="muted border-t border-slate-200 px-5 py-3 text-xs dark:border-slate-700">Targets are subject to the custody and dispatch terms. Armoured carriers: {COMPLIANCE.carriers}</p></div></Section>
+          <p className="muted border-t border-slate-200 px-5 py-3 text-xs dark:border-slate-700">Targets are subject to the custody and dispatch terms.{COMPLIANCE.carriers ? ` Armoured carriers: ${COMPLIANCE.carriers}` : ''}</p></div></Section>
 
       <Section id="trust" alt><Head eyebrow="Verify us" title="Regulation, audit & insurance" sub="Each item should link to a public register or a document you can check independently." />
         <div className="grid gap-6 lg:grid-cols-2">
           <div id="legal" className="card space-y-2.5 text-sm"><h3 className="text-lg font-bold">Company &amp; registration</h3>
-            {[['Registered company name', COMPLIANCE.companyName], ['Companies House number', COMPLIANCE.companyNumber], ['Registered office', COMPLIANCE.registeredOffice], ['VAT number', COMPLIANCE.vatNumber], ['ICO registration', COMPLIANCE.icoNumber]].map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-2"><span className="muted">{k}</span><span>{v}</span></div>)}
+            {[['Registered company name', COMPLIANCE.companyName], ['Companies House number', COMPLIANCE.companyNumber], ['Registered office', COMPLIANCE.registeredOffice], ['VAT number', COMPLIANCE.vatNumber], ['ICO registration', COMPLIANCE.icoNumber]].filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-2"><span className="muted">{k}</span><span>{v}</span></div>)}
+            {!COMPLIANCE.companyName && !COMPLIANCE.companyNumber && !COMPLIANCE.registeredOffice && <p className="muted text-xs">Company registration details are not currently published.</p>}
             <a className="text-xs font-semibold underline" href="https://find-and-update.company-information.service.gov.uk/" target="_blank" rel="noopener noreferrer">Check the Companies House register</a></div>
           <div className="card space-y-4 text-sm"><div><h3 className="text-lg font-bold">FCA status</h3>
             <p className="muted mt-1.5">Storing physical gold and other metals is generally not itself a regulated activity under the Financial Services and Markets Act, so physical bullion custody sits outside FCA authorisation. <strong>FCA protections and the Financial Services Compensation Scheme do not apply</strong> to metal held with us. This disclosure requires firm-specific UK solicitor sign-off before publication.</p></div>
-            <div><h3 className="text-lg font-bold">Anti-money-laundering</h3><p className="muted mt-1.5">We verify client identity, beneficial owners and source of funds, screen against sanctions lists and keep records as the Money Laundering Regulations require. Supervisor: {COMPLIANCE.amlSupervisor}. MLRO: {COMPLIANCE.mlro}.</p></div></div>
+            <div><h3 className="text-lg font-bold">Anti-money-laundering</h3><p className="muted mt-1.5">We verify client identity, beneficial owners and source of funds, screen against sanctions lists and keep records as the Money Laundering Regulations require.{COMPLIANCE.amlSupervisor ? ` Supervisor: ${COMPLIANCE.amlSupervisor}.` : ''}{COMPLIANCE.mlro ? ` MLRO: ${COMPLIANCE.mlro}.` : ''}{!COMPLIANCE.amlSupervisor && !COMPLIANCE.mlro && ' Supervisor and MLRO details are not currently published.'}</p></div></div>
         </div>
-        <h3 className="mb-4 mt-10 text-xl font-bold">Audit, assay &amp; insurance partners</h3>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[['Independent XRF assay', COMPLIANCE.xrfPartner], ['Third-party vault auditor', COMPLIANCE.auditor], ['Insurance broker', COMPLIANCE.insuranceBroker], ['Insurer / syndicate', COMPLIANCE.insurer]].map(([t, p]) => <div key={t} className="rounded-2xl border border-dashed border-slate-300 p-4 dark:border-slate-600"><p className="text-sm font-bold">{t}</p><p className="mt-2 text-sm">{p}</p><p className="muted mt-2 text-xs">Published only with written partner permission.</p></div>)}</div>
-        <h3 className="mb-4 mt-10 text-xl font-bold">Our facilities</h3>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{['London Mayfair vault', 'City of London vault', 'Birmingham facility', 'Weighing room', 'Assay room', 'Virtual walkthrough'].map((t) => <div key={t} className="flex aspect-video items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-100 text-sm text-slate-500 dark:border-slate-600 dark:bg-slate-800">{t}: verified photography pending</div>)}</div></Section>
+        {PARTNERS.length > 0 && <><h3 className="mb-4 mt-10 text-xl font-bold">Audit, assay &amp; insurance partners</h3>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{PARTNERS.map(([t, p]) => <div key={t} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-600"><p className="text-sm font-bold">{t}</p><p className="mt-2 text-sm">{p}</p></div>)}</div></>}</Section>
 
       <Section id="testimonials"><Head eyebrow="Client trust" title="What clients say" />
         <p className="mb-6 text-xs text-slate-500">No testimonials are published until a named client has provided verifiable consent.</p></Section>
@@ -174,7 +179,7 @@ export default function Landing() {
       <Section id="contact" alt><div className="grid items-start gap-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5"><p className="eyebrow">Direct advisory</p><h2 className="h2 !text-3xl">Speak with our vault desk</h2>
           <p className="muted text-sm">Securing personal bullion, warehousing minerals or scaling a corporate reserve: our specialists can help.</p>
-          <div className="card space-y-1.5 text-sm"><p><strong>Office:</strong> {COMPLIANCE.officeAddress}</p><p><strong>Email:</strong> {COMPLIANCE.contactEmail}</p><p><strong>Phone:</strong> {COMPLIANCE.contactPhone}</p></div></div>
+          <div className="card space-y-1.5 text-sm">{COMPLIANCE.officeAddress && <p><strong>Office:</strong> {COMPLIANCE.officeAddress}</p>}<p><strong>Email:</strong> {COMPLIANCE.contactEmail}</p><p><strong>Phone:</strong> {COMPLIANCE.contactPhone}</p></div></div>
         <div className="lg:col-span-7"><Contact /></div></div></Section>
 
       <footer className="bg-slate-900 py-10 text-sm text-slate-300">

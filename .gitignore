@@ -3,3 +3,4 @@ dist
 .env
 server/data
 **/.vite
+/vault-app.zip

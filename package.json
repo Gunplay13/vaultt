@@ -1,0 +1,10 @@
+{
+  "name": "storefront-vault",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "build": "cd client && npm install && npm run build && cd ../server && npm install",
+    "start": "cd server && npm start",
+    "test": "cd server && npm test"
+  }
+}

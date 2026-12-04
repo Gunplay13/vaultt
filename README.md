@@ -64,10 +64,18 @@ Uses Node's built-in `node:test` runner with `DB_DRIVER=memory` (zero external s
 
 ## Production
 
-    cd client && npm run build
-    cd ../server && NODE_ENV=production npm start
+    npm run build
+    npm start
 
-The API serves `client/dist` itself. Put it behind HTTPS (the session cookie is `secure` in production) and set `APP_URL`, `API_URL`, `DATABASE_URL`, `JWT_SECRET`, and the Ed25519 certificate keypair.
+The API serves `client/dist` itself. Set the following in Railway/Render service environment settings; do not commit a production `.env`:
+
+- `NODE_ENV=production`, `DB_DRIVER=pg`, `PGSSL=true`, `APP_URL`, `API_URL`, and `DATABASE_URL` (use the platform's private PostgreSQL connection URL).
+- `JWT_SECRET` with at least 48 random bytes.
+- `CERT_SIGNING_PRIVATE_KEY` and `CERT_SIGNING_PUBLIC_KEY` as a matching Ed25519 PEM keypair. `CERT_SIGNING_SECRET` alone does not satisfy production certificate signing.
+- Production dependencies required by startup: `REDIS_URL`, private S3 KYC storage (`KYC_STORAGE=s3`, `KYC_S3_BUCKET`), `CLAMAV_HOST`, and `KYC_PROVIDER_API_URL` / `KYC_PROVIDER_API_KEY`.
+- `ADMIN_NAME`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` of at least 10 characters for first-admin bootstrap.
+
+The app exposes `GET /api/status` for deployment health checks and `/readyz` for database readiness. Configure the platform health-check path to `/api/status` or `/readyz`. TLS terminates at the platform edge; ensure HTTPS is enabled and `APP_URL` / `API_URL` use the final HTTPS origin.
 
 ## Infrastructure and observability
 

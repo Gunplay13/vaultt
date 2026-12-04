@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /reserves
+Allow: /status
+Disallow: /portal
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://storefront-vault.onrender.com/sitemap.xml
