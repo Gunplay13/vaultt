@@ -32,36 +32,9 @@ export function createMemoryStore() {
   function seedDefaultAudits() {
     if (tables.vault_audits.length > 0) return;
     const defaults = [
-      {
-        slug: 'london-mayfair',
-        vault_name: 'London Mayfair Vault',
-        auditor_name: 'Bureaux Veritas Assay & Audit LLP',
-        audit_status: 'verified',
-        last_audit_date: '2026-11-15',
-        next_audit_date: '2027-02-15',
-        report_ref: 'AUD-MAY-2026-Q4',
-        notes: '100% bar-by-bar serial reconciliation completed with zero variance.'
-      },
-      {
-        slug: 'city-of-london',
-        vault_name: 'City of London Vault',
-        auditor_name: 'Bureaux Veritas Assay & Audit LLP',
-        audit_status: 'verified',
-        last_audit_date: '2026-11-20',
-        next_audit_date: '2027-02-20',
-        report_ref: 'AUD-COL-2026-Q4',
-        notes: 'Segregated bullion compartments and XRF spot-checks verified.'
-      },
-      {
-        slug: 'birmingham-midlands',
-        vault_name: 'Birmingham Midlands Facility',
-        auditor_name: 'Midlands Metallurgical Inspectorate',
-        audit_status: 'verified',
-        last_audit_date: '2026-11-10',
-        next_audit_date: '2027-02-10',
-        report_ref: 'AUD-BHM-2026-Q4',
-        notes: 'Strategic minerals, PGM drums, and moisture controls verified.'
-      }
+      { slug: 'london-mayfair', vault_name: 'London Mayfair Vault', auditor_name: 'Bureaux Veritas Assay & Audit LLP', audit_status: 'verified', last_audit_date: '2026-11-15', next_audit_date: '2027-02-15', report_ref: 'AUD-MAY-2026-Q4', notes: '100% bar-by-bar serial reconciliation completed with zero variance.' },
+      { slug: 'city-of-london', vault_name: 'City of London Vault', auditor_name: 'Bureaux Veritas Assay & Audit LLP', audit_status: 'verified', last_audit_date: '2026-11-20', next_audit_date: '2027-02-20', report_ref: 'AUD-COL-2026-Q4', notes: 'Segregated bullion compartments and XRF spot-checks verified.' },
+      { slug: 'birmingham-midlands', vault_name: 'Birmingham Midlands Facility', auditor_name: 'Midlands Metallurgical Inspectorate', audit_status: 'verified', last_audit_date: '2026-11-10', next_audit_date: '2027-02-10', report_ref: 'AUD-BHM-2026-Q4', notes: 'Strategic minerals, PGM drums, and moisture controls verified.' }
     ];
     for (const d of defaults) {
       tables.vault_audits.push({ id: nextId('vault_audits'), ...d, updated_at: nowIso() });
@@ -94,226 +67,93 @@ export function createMemoryStore() {
     },
 
     // ---- Users ----
-    async findUserById(id) {
-      return clone(tables.users.find((u) => u.id === Number(id)));
-    },
-    async findUserByEmail(email) {
-      const e = String(email || '').trim().toLowerCase();
-      return clone(tables.users.find((u) => u.email.toLowerCase() === e));
-    },
-    async findUserByIdentifier(identifier) {
-      const id = String(identifier || '').trim().toLowerCase();
-      return clone(tables.users.find((u) => u.email.toLowerCase() === id || u.vault_id.toLowerCase() === id));
-    },
-    async findUserByVaultId(vaultId) {
-      const v = String(vaultId || '').trim().toUpperCase();
-      return clone(tables.users.find((u) => u.vault_id.toUpperCase() === v));
-    },
-    async findUserByReferralCode(code) {
-      const c = String(code || '').trim().toUpperCase();
-      return clone(tables.users.find((u) => u.referral_code && u.referral_code.toUpperCase() === c));
-    },
-    async findUserByEmailVerifyTokenHash(hash) {
-      return clone(tables.users.find((u) => u.email_verify_token_hash === hash));
-    },
-    async findUserByResetTokenHash(hash) {
-      return clone(tables.users.find((u) => u.password_reset_token_hash === hash));
-    },
-    async listUsers() {
-      return [...tables.users].sort((a, b) => b.id - a.id).map(clone);
-    },
+    async findUserById(id) { return clone(tables.users.find((u) => u.id === Number(id))); },
+    async findUserByEmail(email) { const e = String(email || '').trim().toLowerCase(); return clone(tables.users.find((u) => u.email.toLowerCase() === e)); },
+    async findUserByIdentifier(identifier) { const id = String(identifier || '').trim().toLowerCase(); return clone(tables.users.find((u) => u.email.toLowerCase() === id || u.vault_id.toLowerCase() === id)); },
+    async findUserByVaultId(vaultId) { const v = String(vaultId || '').trim().toUpperCase(); return clone(tables.users.find((u) => u.vault_id.toUpperCase() === v)); },
+    async findUserByReferralCode(code) { const c = String(code || '').trim().toUpperCase(); return clone(tables.users.find((u) => u.referral_code && u.referral_code.toUpperCase() === c)); },
+    async findUserByEmailVerifyTokenHash(hash) { return clone(tables.users.find((u) => u.email_verify_token_hash === hash)); },
+    async findUserByResetTokenHash(hash) { return clone(tables.users.find((u) => u.password_reset_token_hash === hash)); },
+    async listUsers() { return [...tables.users].sort((a, b) => b.id - a.id).map(clone); },
     async createUser(data) {
       const row = {
-        id: nextId('users'),
-        vault_id: data.vault_id,
-        name: data.name,
-        email: data.email.toLowerCase(),
-        phone: data.phone || null,
-        password_hash: data.password_hash,
-        role: data.role || 'user',
-        status: data.status || 'active',
-        account_type: data.account_type || 'Individual Private Client',
-        company: data.company || null,
-        email_verified: Boolean(data.email_verified),
+        id: nextId('users'), vault_id: data.vault_id, name: data.name, email: data.email.toLowerCase(),
+        phone: data.phone || null, password_hash: data.password_hash, role: data.role || 'user',
+        status: data.status || 'active', account_type: data.account_type || 'Individual Private Client',
+        company: data.company || null, email_verified: Boolean(data.email_verified),
         email_verify_token_hash: data.email_verify_token_hash || null,
         email_verify_expires_at: data.email_verify_expires_at || null,
-        password_reset_token_hash: null,
-        password_reset_expires_at: null,
-        totp_secret: null,
-        totp_enabled: false,
-        totp_backup_codes: '[]',
+        password_reset_token_hash: null, password_reset_expires_at: null,
+        totp_secret: null, totp_enabled: false, totp_backup_codes: '[]',
         kyc_status: data.kyc_status || 'unverified',
         referral_code: data.referral_code || ('REF-' + crypto.randomBytes(3).toString('hex').toUpperCase()),
         referred_by_user_id: data.referred_by_user_id || null,
         alert_email_enabled: data.alert_email_enabled !== undefined ? Boolean(data.alert_email_enabled) : true,
-        alert_sms_enabled: Boolean(data.alert_sms_enabled),
-        created_at: nowIso()
+        alert_sms_enabled: Boolean(data.alert_sms_enabled), created_at: nowIso()
       };
       tables.users.push(row);
       return clone(row);
     },
-    async updateUser(id, patch) {
-      const u = tables.users.find((x) => x.id === Number(id));
-      if (!u) return null;
-      Object.assign(u, patch);
-      return clone(u);
-    },
+    async updateUser(id, patch) { const u = tables.users.find((x) => x.id === Number(id)); if (!u) return null; Object.assign(u, patch); return clone(u); },
     async createSession({ sessionId, userId, expiresAt }) {
-      const row = {
-        session_id: sessionId,
-        user_id: Number(userId),
-        created_at: nowIso(),
-        expires_at: expiresAt,
-        revoked_at: null
-      };
-      tables.auth_sessions.push(row);
-      return clone(row);
+      const row = { session_id: sessionId, user_id: Number(userId), created_at: nowIso(), expires_at: expiresAt, revoked_at: null };
+      tables.auth_sessions.push(row); return clone(row);
     },
-    async findSession(sessionId) {
-      return clone(tables.auth_sessions.find((session) => session.session_id === sessionId));
-    },
-    async revokeSession(sessionId) {
-      const session = tables.auth_sessions.find((item) => item.session_id === sessionId && !item.revoked_at);
-      if (!session) return false;
-      session.revoked_at = nowIso();
-      return true;
-    },
-    async revokeUserSessions(userId) {
-      let revoked = 0;
-      for (const session of tables.auth_sessions) {
-        if (session.user_id === Number(userId) && !session.revoked_at) {
-          session.revoked_at = nowIso();
-          revoked += 1;
-        }
-      }
-      return revoked;
-    },
-    async getLoginAttempt(attemptKey) {
-      return clone(tables.auth_login_attempts.find((attempt) => attempt.attempt_key === attemptKey));
-    },
+    async findSession(sessionId) { return clone(tables.auth_sessions.find((s) => s.session_id === sessionId)); },
+    async revokeSession(sessionId) { const s = tables.auth_sessions.find((i) => i.session_id === sessionId && !i.revoked_at); if (!s) return false; s.revoked_at = nowIso(); return true; },
+    async revokeUserSessions(userId) { let n = 0; for (const s of tables.auth_sessions) { if (s.user_id === Number(userId) && !s.revoked_at) { s.revoked_at = nowIso(); n += 1; } } return n; },
+    async getLoginAttempt(attemptKey) { return clone(tables.auth_login_attempts.find((a) => a.attempt_key === attemptKey)); },
     async recordLoginFailure(attemptKey) {
       const now = Date.now();
-      let attempt = tables.auth_login_attempts.find((item) => item.attempt_key === attemptKey);
-      const failures = attempt && now - new Date(attempt.last_failed_at).getTime() < 30 * 60 * 1000
-        ? attempt.failures + 1
-        : 1;
+      let attempt = tables.auth_login_attempts.find((i) => i.attempt_key === attemptKey);
+      const failures = attempt && now - new Date(attempt.last_failed_at).getTime() < 30 * 60 * 1000 ? attempt.failures + 1 : 1;
       const lockSeconds = failures < 5 ? 0 : Math.min(900, 30 * (2 ** (failures - 5)));
-      const row = {
-        attempt_key: attemptKey,
-        failures,
-        last_failed_at: new Date(now).toISOString(),
-        locked_until: lockSeconds ? new Date(now + lockSeconds * 1000).toISOString() : null
-      };
-      if (attempt) Object.assign(attempt, row);
-      else {
-        tables.auth_login_attempts.push(row);
-        attempt = row;
-      }
+      const row = { attempt_key: attemptKey, failures, last_failed_at: new Date(now).toISOString(), locked_until: lockSeconds ? new Date(now + lockSeconds * 1000).toISOString() : null };
+      if (attempt) Object.assign(attempt, row); else { tables.auth_login_attempts.push(row); attempt = row; }
       return clone(attempt);
     },
-    async clearLoginAttempt(attemptKey) {
-      const index = tables.auth_login_attempts.findIndex((attempt) => attempt.attempt_key === attemptKey);
-      if (index >= 0) tables.auth_login_attempts.splice(index, 1);
-    },
+    async clearLoginAttempt(attemptKey) { const i = tables.auth_login_attempts.findIndex((a) => a.attempt_key === attemptKey); if (i >= 0) tables.auth_login_attempts.splice(i, 1); },
     async resetPasswordAndRevokeSessions(userId, resetTokenHash, passwordHash) {
-      const user = tables.users.find((item) =>
-        item.id === Number(userId) &&
-        item.password_reset_token_hash === resetTokenHash &&
-        item.password_reset_expires_at &&
-        new Date(item.password_reset_expires_at).getTime() > Date.now()
-      );
+      const user = tables.users.find((i) => i.id === Number(userId) && i.password_reset_token_hash === resetTokenHash && i.password_reset_expires_at && new Date(i.password_reset_expires_at).getTime() > Date.now());
       if (!user) return false;
-      Object.assign(user, {
-        password_hash: passwordHash,
-        password_reset_token_hash: null,
-        password_reset_expires_at: null
-      });
+      Object.assign(user, { password_hash: passwordHash, password_reset_token_hash: null, password_reset_expires_at: null });
       await store.revokeUserSessions(userId);
       return true;
     },
 
     // ---- Holdings ----
-    async listHoldingsByUser(userId) {
-      return tables.holdings.filter((h) => h.user_id === Number(userId)).sort((a, b) => b.id - a.id).map(clone);
-    },
-    async listAllHoldings() {
-      return [...tables.holdings].sort((a, b) => b.id - a.id).map((h) => {
-        const u = tables.users.find((x) => x.id === h.user_id);
-        return { ...h, user_name: u?.name || 'Unknown', vault_id: u?.vault_id || '' };
-      });
-    },
-    async findHoldingById(id) {
-      return clone(tables.holdings.find((h) => h.id === Number(id)));
-    },
+    async listHoldingsByUser(userId) { return tables.holdings.filter((h) => h.user_id === Number(userId)).sort((a, b) => b.id - a.id).map(clone); },
+    async listAllHoldings() { return [...tables.holdings].sort((a, b) => b.id - a.id).map((h) => { const u = tables.users.find((x) => x.id === h.user_id); return { ...h, user_name: u?.name || 'Unknown', vault_id: u?.vault_id || '' }; }); },
+    async findHoldingById(id) { return clone(tables.holdings.find((h) => h.id === Number(id))); },
     async createHolding(data) {
       const row = {
-        id: nextId('holdings'),
-        user_id: Number(data.user_id),
-        lot: data.lot,
-        metal: data.metal || 'gold',
-        location: data.location,
-        qty: data.qty || '',
-        value_gbp_minor: Number(data.value_gbp_minor),
+        id: nextId('holdings'), user_id: Number(data.user_id), lot: data.lot, metal: data.metal || 'gold',
+        location: data.location, qty: data.qty || '', value_gbp_minor: Number(data.value_gbp_minor),
         funded_from_cash_minor: Number(data.funded_from_cash_minor || 0),
         status: data.status || 'Allocated & Insured',
         certificate_id: data.certificate_id || `CERT-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
         created_at: nowIso()
       };
-      tables.holdings.push(row);
-      return clone(row);
+      tables.holdings.push(row); return clone(row);
     },
-    async updateHolding(id, patch) {
-      const h = tables.holdings.find((x) => x.id === Number(id));
-      if (!h) return null;
-      Object.assign(h, patch);
-      return clone(h);
-    },
-    async deleteHolding(id) {
-      const idx = tables.holdings.findIndex((x) => x.id === Number(id));
-      if (idx === -1) return false;
-      tables.holdings.splice(idx, 1);
-      return true;
-    },
+    async updateHolding(id, patch) { const h = tables.holdings.find((x) => x.id === Number(id)); if (!h) return null; Object.assign(h, patch); return clone(h); },
+    async deleteHolding(id) { const i = tables.holdings.findIndex((x) => x.id === Number(id)); if (i === -1) return false; tables.holdings.splice(i, 1); return true; },
 
     // ---- Payments ----
     async createPayment(data) {
       const row = {
-        id: nextId('payments'),
-        ref: data.ref,
-        user_id: Number(data.user_id),
-        method: data.method,
-        currency: data.currency,
-        amount_minor: Number(data.amount_minor),
-        gbp_minor: Number(data.gbp_minor),
-        status: data.status || 'pending',
-        provider_ref: data.provider_ref || null,
-        created_at: nowIso(),
-        updated_at: nowIso()
+        id: nextId('payments'), ref: data.ref, user_id: Number(data.user_id), method: data.method,
+        currency: data.currency, amount_minor: Number(data.amount_minor), gbp_minor: Number(data.gbp_minor),
+        status: data.status || 'pending', provider_ref: data.provider_ref || null,
+        created_at: nowIso(), updated_at: nowIso()
       };
-      tables.payments.push(row);
-      return clone(row);
+      tables.payments.push(row); return clone(row);
     },
-    async findPaymentByRef(ref) {
-      return clone(tables.payments.find((p) => p.ref === ref));
-    },
-    async findPaymentByProviderRef(providerRef, method) {
-      return clone(tables.payments.find((p) => p.provider_ref === providerRef && (!method || p.method === method)));
-    },
-    async updatePayment(ref, patch) {
-      const p = tables.payments.find((x) => x.ref === ref);
-      if (!p) return null;
-      Object.assign(p, patch, { updated_at: nowIso() });
-      return clone(p);
-    },
-    async listPaymentsByUser(userId, limit = 50) {
-      return tables.payments.filter((p) => p.user_id === Number(userId)).sort((a, b) => b.id - a.id).slice(0, limit).map(clone);
-    },
-    async listAllPayments(limit = 300) {
-      return [...tables.payments].sort((a, b) => b.id - a.id).slice(0, limit).map((p) => {
-        const u = tables.users.find((x) => x.id === p.user_id);
-        return { ...p, user_name: u?.name || 'Unknown', vault_id: u?.vault_id || '' };
-      });
-    },
+    async findPaymentByRef(ref) { return clone(tables.payments.find((p) => p.ref === ref)); },
+    async findPaymentByProviderRef(providerRef, method) { return clone(tables.payments.find((p) => p.provider_ref === providerRef && (!method || p.method === method))); },
+    async updatePayment(ref, patch) { const p = tables.payments.find((x) => x.ref === ref); if (!p) return null; Object.assign(p, patch, { updated_at: nowIso() }); return clone(p); },
+    async listPaymentsByUser(userId, limit = 50) { return tables.payments.filter((p) => p.user_id === Number(userId)).sort((a, b) => b.id - a.id).slice(0, limit).map(clone); },
+    async listAllPayments(limit = 300) { return [...tables.payments].sort((a, b) => b.id - a.id).slice(0, limit).map((p) => { const u = tables.users.find((x) => x.id === p.user_id); return { ...p, user_name: u?.name || 'Unknown', vault_id: u?.vault_id || '' }; }); },
     async settlePayment(ref, outcome, providerRef = null) {
       const p = tables.payments.find((x) => x.ref === ref);
       if (!p || p.status !== 'pending') return null;
@@ -323,14 +163,9 @@ export function createMemoryStore() {
       p.updated_at = nowIso();
       if (outcome === 'paid') {
         await store.appendLedgerEntry({
-          user_id: p.user_id,
-          entry_type: 'deposit',
-          amount_minor: Number(p.amount_minor),
-          currency: p.currency,
-          ref: p.ref,
-          provider_ref: providerRef || p.provider_ref || null,
-          metadata: { provider: p.method, method: p.method },
-          actor: 'payment_provider'
+          user_id: p.user_id, entry_type: 'deposit', amount_minor: Number(p.amount_minor),
+          currency: p.currency, ref: p.ref, provider_ref: providerRef || p.provider_ref || null,
+          metadata: { provider: p.method, method: p.method }, actor: 'payment_provider'
         });
       }
       await store.log(p.user_id, 'system', 'PAYMENT_' + outcome.toUpperCase(), `${p.ref} via ${p.method}`);
@@ -342,33 +177,19 @@ export function createMemoryStore() {
       return paid - spent;
     },
 
-    // ---- Releases / Dispatches ----
+    // ---- Releases ----
     async createRelease(data) {
       const row = {
-        id: nextId('releases'),
-        ref: data.ref,
-        holding_id: Number(data.holding_id),
-        user_id: Number(data.user_id),
-        route: data.route,
-        destination: data.destination || '',
-        notes: data.notes || '',
-        value_gbp_minor: Number(data.value_gbp_minor),
-        requires_cosigner: Boolean(data.requires_cosigner),
-        cosigner_email: data.cosigner_email || null,
-        cosigner_user_id: data.cosigner_user_id || null,
-        cosigned_at: null,
-        status: data.status || 'pending',
-        tracking_ref: null,
-        reviewed_by: null,
-        created_at: nowIso(),
-        updated_at: nowIso()
+        id: nextId('releases'), ref: data.ref, holding_id: Number(data.holding_id), user_id: Number(data.user_id),
+        route: data.route, destination: data.destination || '', notes: data.notes || '',
+        value_gbp_minor: Number(data.value_gbp_minor), requires_cosigner: Boolean(data.requires_cosigner),
+        cosigner_email: data.cosigner_email || null, cosigner_user_id: data.cosigner_user_id || null,
+        cosigned_at: null, status: data.status || 'pending', tracking_ref: null, reviewed_by: null,
+        created_at: nowIso(), updated_at: nowIso()
       };
-      tables.releases.push(row);
-      return clone(row);
+      tables.releases.push(row); return clone(row);
     },
-    async findReleaseById(id) {
-      return clone(tables.releases.find((r) => r.id === Number(id)));
-    },
+    async findReleaseById(id) { return clone(tables.releases.find((r) => r.id === Number(id))); },
     async listReleasesForUser(userId) {
       const uid = Number(userId);
       const u = tables.users.find((x) => x.id === uid);
@@ -388,194 +209,65 @@ export function createMemoryStore() {
         return { ...r, lot: h?.lot || '', location: h?.location || '', owner_name: owner?.name || '', owner_vault_id: owner?.vault_id || '' };
       });
     },
-    async updateRelease(id, patch) {
-      const r = tables.releases.find((x) => x.id === Number(id));
-      if (!r) return null;
-      Object.assign(r, patch, { updated_at: nowIso() });
-      return clone(r);
-    },
+    async updateRelease(id, patch) { const r = tables.releases.find((x) => x.id === Number(id)); if (!r) return null; Object.assign(r, patch, { updated_at: nowIso() }); return clone(r); },
 
-    // ---- KYC Documents ----
+    // ---- KYC ----
     async createKycDocument(data) {
       const row = {
-        id: nextId('kyc_documents'),
-        user_id: Number(data.user_id),
-        doc_type: data.doc_type,
-        filename: data.filename,
-        mime_type: data.mime_type,
-        size_bytes: Number(data.size_bytes),
-        storage_key: data.storage_key,
-        sha256: data.sha256,
-        status: 'pending',
-        provider_status: 'manual_pending',
-        provider_ref: null,
-        provider_result: null,
-        review_notes: '',
-        reviewed_by: null,
-        created_at: nowIso(),
-        updated_at: nowIso()
+        id: nextId('kyc_documents'), user_id: Number(data.user_id), doc_type: data.doc_type,
+        filename: data.filename, mime_type: data.mime_type, size_bytes: Number(data.size_bytes),
+        storage_key: data.storage_key, sha256: data.sha256, status: 'pending',
+        provider_status: 'manual_pending', provider_ref: null, provider_result: null,
+        review_notes: '', reviewed_by: null, created_at: nowIso(), updated_at: nowIso()
       };
-      tables.kyc_documents.push(row);
-      return clone(row);
+      tables.kyc_documents.push(row); return clone(row);
     },
-    async findKycDocumentById(id) {
-      return clone(tables.kyc_documents.find((d) => d.id === Number(id)));
-    },
-    async listKycDocumentsByUser(userId) {
-      return tables.kyc_documents.filter((d) => d.user_id === Number(userId)).sort((a, b) => b.id - a.id).map(clone);
-    },
-    async listAllKycDocuments() {
-      return [...tables.kyc_documents].sort((a, b) => b.id - a.id).map((d) => {
-        const u = tables.users.find((x) => x.id === d.user_id);
-        return { ...d, user_name: u?.name || '', user_email: u?.email || '', vault_id: u?.vault_id || '' };
-      });
-    },
-    async updateKycDocument(id, patch) {
-      const d = tables.kyc_documents.find((x) => x.id === Number(id));
-      if (!d) return null;
-      Object.assign(d, patch, { updated_at: nowIso() });
-      return clone(d);
-    },
+    async findKycDocumentById(id) { return clone(tables.kyc_documents.find((d) => d.id === Number(id))); },
+    async listKycDocumentsByUser(userId) { return tables.kyc_documents.filter((d) => d.user_id === Number(userId)).sort((a, b) => b.id - a.id).map(clone); },
+    async listAllKycDocuments() { return [...tables.kyc_documents].sort((a, b) => b.id - a.id).map((d) => { const u = tables.users.find((x) => x.id === d.user_id); return { ...d, user_name: u?.name || '', user_email: u?.email || '', vault_id: u?.vault_id || '' }; }); },
+    async updateKycDocument(id, patch) { const d = tables.kyc_documents.find((x) => x.id === Number(id)); if (!d) return null; Object.assign(d, patch, { updated_at: nowIso() }); return clone(d); },
 
     // ---- Price Alerts ----
     async createPriceAlert(data) {
-      const row = {
-        id: nextId('price_alerts'),
-        user_id: Number(data.user_id),
-        metal: data.metal,
-        direction: data.direction,
-        target_gbp: Number(data.target_gbp),
-        channel: data.channel || 'email',
-        active: true,
-        triggered_at: null,
-        created_at: nowIso()
-      };
-      tables.price_alerts.push(row);
-      return clone(row);
+      const row = { id: nextId('price_alerts'), user_id: Number(data.user_id), metal: data.metal, direction: data.direction, target_gbp: Number(data.target_gbp), channel: data.channel || 'email', active: true, triggered_at: null, created_at: nowIso() };
+      tables.price_alerts.push(row); return clone(row);
     },
-    async listPriceAlertsByUser(userId) {
-      return tables.price_alerts.filter((a) => a.user_id === Number(userId)).sort((a, b) => b.id - a.id).map(clone);
-    },
-    async listActivePriceAlerts() {
-      return tables.price_alerts.filter((a) => a.active).map(clone);
-    },
-    async updatePriceAlert(id, patch) {
-      const a = tables.price_alerts.find((x) => x.id === Number(id));
-      if (!a) return null;
-      Object.assign(a, patch);
-      return clone(a);
-    },
-    async deletePriceAlert(id, userId) {
-      const idx = tables.price_alerts.findIndex((x) => x.id === Number(id) && x.user_id === Number(userId));
-      if (idx === -1) return false;
-      tables.price_alerts.splice(idx, 1);
-      return true;
-    },
+    async listPriceAlertsByUser(userId) { return tables.price_alerts.filter((a) => a.user_id === Number(userId)).sort((a, b) => b.id - a.id).map(clone); },
+    async listActivePriceAlerts() { return tables.price_alerts.filter((a) => a.active).map(clone); },
+    async updatePriceAlert(id, patch) { const a = tables.price_alerts.find((x) => x.id === Number(id)); if (!a) return null; Object.assign(a, patch); return clone(a); },
+    async deletePriceAlert(id, userId) { const i = tables.price_alerts.findIndex((x) => x.id === Number(id) && x.user_id === Number(userId)); if (i === -1) return false; tables.price_alerts.splice(i, 1); return true; },
 
-    // ---- Portfolio Snapshots ----
+    // ---- Snapshots ----
     async addSnapshot(userId, cashGbpMinor, holdingsGbpMinor, recordedAt = nowIso()) {
-      const row = {
-        id: nextId('portfolio_snapshots'),
-        user_id: Number(userId),
-        cash_gbp_minor: Number(cashGbpMinor),
-        holdings_gbp_minor: Number(holdingsGbpMinor),
-        total_gbp_minor: Number(cashGbpMinor) + Number(holdingsGbpMinor),
-        recorded_at: recordedAt
-      };
-      tables.portfolio_snapshots.push(row);
-      return clone(row);
+      const row = { id: nextId('portfolio_snapshots'), user_id: Number(userId), cash_gbp_minor: Number(cashGbpMinor), holdings_gbp_minor: Number(holdingsGbpMinor), total_gbp_minor: Number(cashGbpMinor) + Number(holdingsGbpMinor), recorded_at: recordedAt };
+      tables.portfolio_snapshots.push(row); return clone(row);
     },
-    async listSnapshotsByUser(userId) {
-      return tables.portfolio_snapshots.filter((s) => s.user_id === Number(userId)).sort((a, b) => a.recorded_at.localeCompare(b.recorded_at)).map(clone);
-    },
+    async listSnapshotsByUser(userId) { return tables.portfolio_snapshots.filter((s) => s.user_id === Number(userId)).sort((a, b) => a.recorded_at.localeCompare(b.recorded_at)).map(clone); },
 
     // ---- Referrals ----
     async createReferral(data) {
-      const row = {
-        id: nextId('referrals'),
-        referrer_user_id: Number(data.referrer_user_id),
-        referred_user_id: Number(data.referred_user_id),
-        code: data.code,
-        status: data.status || 'signed_up',
-        reward_gbp_minor: Number(data.reward_gbp_minor || 0),
-        created_at: nowIso()
-      };
-      tables.referrals.push(row);
-      return clone(row);
+      const row = { id: nextId('referrals'), referrer_user_id: Number(data.referrer_user_id), referred_user_id: Number(data.referred_user_id), code: data.code, status: data.status || 'signed_up', reward_gbp_minor: Number(data.reward_gbp_minor || 0), created_at: nowIso() };
+      tables.referrals.push(row); return clone(row);
     },
-    async findReferralByReferredUser(referredUserId) {
-      return clone(tables.referrals.find((r) => r.referred_user_id === Number(referredUserId)));
-    },
-    async updateReferral(id, patch) {
-      const r = tables.referrals.find((x) => x.id === Number(id));
-      if (!r) return null;
-      Object.assign(r, patch);
-      return clone(r);
-    },
-    async listReferralsByReferrer(referrerUserId) {
-      return tables.referrals.filter((r) => r.referrer_user_id === Number(referrerUserId)).sort((a, b) => b.id - a.id).map((r) => {
-        const u = tables.users.find((x) => x.id === r.referred_user_id);
-        return { ...r, referred_name: u?.name || 'Client', referred_vault_id: u?.vault_id || '' };
-      });
-    },
+    async findReferralByReferredUser(referredUserId) { return clone(tables.referrals.find((r) => r.referred_user_id === Number(referredUserId))); },
+    async updateReferral(id, patch) { const r = tables.referrals.find((x) => x.id === Number(id)); if (!r) return null; Object.assign(r, patch); return clone(r); },
+    async listReferralsByReferrer(referrerUserId) { return tables.referrals.filter((r) => r.referrer_user_id === Number(referrerUserId)).sort((a, b) => b.id - a.id).map((r) => { const u = tables.users.find((x) => x.id === r.referred_user_id); return { ...r, referred_name: u?.name || 'Client', referred_vault_id: u?.vault_id || '' }; }); },
 
-    // ---- Support Chat ----
+    // ---- Support ----
     async createSupportTicket(data) {
-      const row = {
-        id: nextId('support_tickets'),
-        ref: data.ref,
-        user_id: Number(data.user_id),
-        subject: data.subject,
-        category: data.category || 'general',
-        status: 'open',
-        created_at: nowIso(),
-        updated_at: nowIso()
-      };
-      tables.support_tickets.push(row);
-      return clone(row);
+      const row = { id: nextId('support_tickets'), ref: data.ref, user_id: Number(data.user_id), subject: data.subject, category: data.category || 'general', status: 'open', created_at: nowIso(), updated_at: nowIso() };
+      tables.support_tickets.push(row); return clone(row);
     },
-    async findSupportTicketById(id) {
-      return clone(tables.support_tickets.find((t) => t.id === Number(id)));
-    },
-    async listSupportTicketsByUser(userId) {
-      return tables.support_tickets.filter((t) => t.user_id === Number(userId)).sort((a, b) => b.id - a.id).map(clone);
-    },
-    async listAllSupportTickets() {
-      return [...tables.support_tickets].sort((a, b) => b.id - a.id).map((t) => {
-        const u = tables.users.find((x) => x.id === t.user_id);
-        return { ...t, user_name: u?.name || '', vault_id: u?.vault_id || '' };
-      });
-    },
-    async updateSupportTicket(id, patch) {
-      const t = tables.support_tickets.find((x) => x.id === Number(id));
-      if (!t) return null;
-      Object.assign(t, patch, { updated_at: nowIso() });
-      return clone(t);
-    },
+    async findSupportTicketById(id) { return clone(tables.support_tickets.find((t) => t.id === Number(id))); },
+    async listSupportTicketsByUser(userId) { return tables.support_tickets.filter((t) => t.user_id === Number(userId)).sort((a, b) => b.id - a.id).map(clone); },
+    async listAllSupportTickets() { return [...tables.support_tickets].sort((a, b) => b.id - a.id).map((t) => { const u = tables.users.find((x) => x.id === t.user_id); return { ...t, user_name: u?.name || '', vault_id: u?.vault_id || '' }; }); },
+    async updateSupportTicket(id, patch) { const t = tables.support_tickets.find((x) => x.id === Number(id)); if (!t) return null; Object.assign(t, patch, { updated_at: nowIso() }); return clone(t); },
     async addSupportMessage(data) {
-      const row = {
-        id: nextId('support_messages'),
-        ticket_id: Number(data.ticket_id),
-        sender_user_id: Number(data.sender_user_id),
-        sender_role: data.sender_role,
-        body: data.body,
-        created_at: nowIso()
-      };
+      const row = { id: nextId('support_messages'), ticket_id: Number(data.ticket_id), sender_user_id: Number(data.sender_user_id), sender_role: data.sender_role, body: data.body, created_at: nowIso() };
       tables.support_messages.push(row);
-      await store.updateSupportTicket(data.ticket_id, {
-        status: data.ticket_status || (data.sender_role === 'admin' ? 'awaiting_client' : 'open')
-      });
+      await store.updateSupportTicket(data.ticket_id, { status: data.ticket_status || (data.sender_role === 'admin' ? 'awaiting_client' : 'open') });
       const attachments = (data.attachments || []).map((attachment) => {
-        const saved = {
-          id: nextId('support_attachments'),
-          ticket_id: Number(data.ticket_id),
-          message_id: row.id,
-          storage_key: attachment.storage_key,
-          filename: attachment.filename,
-          mime_type: attachment.mime_type,
-          size_bytes: attachment.size_bytes,
-          created_at: nowIso()
-        };
+        const saved = { id: nextId('support_attachments'), ticket_id: Number(data.ticket_id), message_id: row.id, storage_key: attachment.storage_key, filename: attachment.filename, mime_type: attachment.mime_type, size_bytes: attachment.size_bytes, created_at: nowIso() };
         tables.support_attachments.push(saved);
         return { id: saved.id, filename: saved.filename, mime_type: saved.mime_type, size_bytes: saved.size_bytes };
       });
@@ -584,107 +276,49 @@ export function createMemoryStore() {
     async listSupportMessages(ticketId) {
       return tables.support_messages.filter((m) => m.ticket_id === Number(ticketId)).sort((a, b) => a.id - b.id).map((m) => {
         const u = tables.users.find((x) => x.id === m.sender_user_id);
-        const attachments = tables.support_attachments
-          .filter((attachment) => attachment.message_id === m.id)
-          .map(({ id, filename, mime_type, size_bytes }) => ({ id, filename, mime_type, size_bytes }));
+        const attachments = tables.support_attachments.filter((a) => a.message_id === m.id).map(({ id, filename, mime_type, size_bytes }) => ({ id, filename, mime_type, size_bytes }));
         return { ...m, sender_name: u?.name || (m.sender_role === 'admin' ? 'Custody Desk' : 'Client'), attachments };
       });
     },
-    async listSupportMessagesSince(ticketId, afterId = 0) {
-      return (await store.listSupportMessages(ticketId)).filter((message) => message.id > Number(afterId));
-    },
+    async listSupportMessagesSince(ticketId, afterId = 0) { return (await store.listSupportMessages(ticketId)).filter((m) => m.id > Number(afterId)); },
     async findSupportAttachmentById(id) {
-      const attachment = tables.support_attachments.find((item) => item.id === Number(id));
-      if (!attachment) return null;
-      const ticket = tables.support_tickets.find((item) => item.id === attachment.ticket_id);
-      return ticket ? { ...clone(attachment), ticket_user_id: ticket.user_id } : null;
+      const a = tables.support_attachments.find((i) => i.id === Number(id));
+      if (!a) return null;
+      const t = tables.support_tickets.find((i) => i.id === a.ticket_id);
+      return t ? { ...clone(a), ticket_user_id: t.user_id } : null;
     },
 
     // ---- Vault Audits ----
-    async listVaultAudits() {
-      return [...tables.vault_audits].map(clone);
-    },
-    async findVaultAuditBySlug(slug) {
-      return clone(tables.vault_audits.find((v) => v.slug === slug));
-    },
-    async upsertVaultAudit(slug, patch) {
-      const v = tables.vault_audits.find((x) => x.slug === slug);
-      if (!v) return null;
-      Object.assign(v, patch, { updated_at: nowIso() });
-      return clone(v);
-    },
+    async listVaultAudits() { return [...tables.vault_audits].map(clone); },
+    async findVaultAuditBySlug(slug) { return clone(tables.vault_audits.find((v) => v.slug === slug)); },
+    async upsertVaultAudit(slug, patch) { const v = tables.vault_audits.find((x) => x.slug === slug); if (!v) return null; Object.assign(v, patch, { updated_at: nowIso() }); return clone(v); },
 
     // ---- Notifications ----
     async createNotification(data) {
-      const row = {
-        id: nextId('notifications'),
-        user_id: data.user_id ?? null,
-        channel: data.channel,
-        recipient: data.recipient,
-        event_type: data.event_type,
-        subject: data.subject || '',
-        body: data.body,
-        status: data.status || 'mock_logged',
-        created_at: nowIso()
-      };
-      tables.notifications.push(row);
-      return clone(row);
+      const row = { id: nextId('notifications'), user_id: data.user_id ?? null, channel: data.channel, recipient: data.recipient, event_type: data.event_type, subject: data.subject || '', body: data.body, status: data.status || 'mock_logged', created_at: nowIso() };
+      tables.notifications.push(row); return clone(row);
     },
-    async listNotificationsByUser(userId, limit = 50) {
-      return tables.notifications.filter((n) => n.user_id === Number(userId)).sort((a, b) => b.id - a.id).slice(0, limit).map(clone);
-    },
-    async listAllNotifications(limit = 200) {
-      return [...tables.notifications].sort((a, b) => b.id - a.id).slice(0, limit).map(clone);
-    },
+    async listNotificationsByUser(userId, limit = 50) { return tables.notifications.filter((n) => n.user_id === Number(userId)).sort((a, b) => b.id - a.id).slice(0, limit).map(clone); },
+    async listAllNotifications(limit = 200) { return [...tables.notifications].sort((a, b) => b.id - a.id).slice(0, limit).map(clone); },
 
     // ---- System Incidents ----
-    async listIncidents() {
-      return [...tables.system_incidents].sort((a, b) => b.id - a.id).map(clone);
-    },
+    async listIncidents() { return [...tables.system_incidents].sort((a, b) => b.id - a.id).map(clone); },
     async createIncident(data) {
-      const row = {
-        id: nextId('system_incidents'),
-        component: data.component,
-        title: data.title,
-        severity: data.severity || 'degraded',
-        status: data.status || 'investigating',
-        message: data.message,
-        created_at: nowIso(),
-        updated_at: nowIso()
-      };
-      tables.system_incidents.push(row);
-      return clone(row);
+      const row = { id: nextId('system_incidents'), component: data.component, title: data.title, severity: data.severity || 'degraded', status: data.status || 'investigating', message: data.message, created_at: nowIso(), updated_at: nowIso() };
+      tables.system_incidents.push(row); return clone(row);
     },
-    async updateIncident(id, patch) {
-      const inc = tables.system_incidents.find((x) => x.id === Number(id));
-      if (!inc) return null;
-      Object.assign(inc, patch, { updated_at: nowIso() });
-      return clone(inc);
-    },
+    async updateIncident(id, patch) { const inc = tables.system_incidents.find((x) => x.id === Number(id)); if (!inc) return null; Object.assign(inc, patch, { updated_at: nowIso() }); return clone(inc); },
 
     // ---- Activity & Inquiries ----
     async listActivity(userId = null, limit = 300) {
       const rows = userId ? tables.activity.filter((a) => a.user_id === Number(userId)) : tables.activity;
-      return [...rows].sort((a, b) => b.id - a.id).slice(0, limit).map((a) => {
-        const u = a.user_id ? tables.users.find((x) => x.id === a.user_id) : null;
-        return { ...a, user_name: u?.name || null };
-      });
+      return [...rows].sort((a, b) => b.id - a.id).slice(0, limit).map((a) => { const u = a.user_id ? tables.users.find((x) => x.id === a.user_id) : null; return { ...a, user_name: u?.name || null }; });
     },
     async createInquiry(data) {
-      const row = {
-        id: nextId('inquiries'),
-        name: data.name,
-        email: data.email,
-        phone: data.phone || '',
-        message: data.message,
-        created_at: nowIso()
-      };
-      tables.inquiries.push(row);
-      return clone(row);
+      const row = { id: nextId('inquiries'), name: data.name, email: data.email, phone: data.phone || '', message: data.message, created_at: nowIso() };
+      tables.inquiries.push(row); return clone(row);
     },
-    async listInquiries(limit = 200) {
-      return [...tables.inquiries].sort((a, b) => b.id - a.id).slice(0, limit).map(clone);
-    },
+    async listInquiries(limit = 200) { return [...tables.inquiries].sort((a, b) => b.id - a.id).slice(0, limit).map(clone); },
 
     // ---- Admin Summary ----
     async adminSummary() {
@@ -696,104 +330,54 @@ export function createMemoryStore() {
       const pendingReleases = tables.releases.filter((r) => ['pending', 'awaiting_cosigner', 'cosigned', 'approved'].includes(r.status)).length;
       const pendingKyc = tables.kyc_documents.filter((k) => k.status === 'pending').length;
       const openTickets = tables.support_tickets.filter((t) => t.status !== 'resolved').length;
-      return {
-        clients,
-        suspended,
-        pendingPayments,
-        paidGbpMinor,
-        holdingsGbpMinor,
-        inquiries: tables.inquiries.length,
-        pendingReleases,
-        pendingKyc,
-        openTickets
-      };
+      return { clients, suspended, pendingPayments, paidGbpMinor, holdingsGbpMinor, inquiries: tables.inquiries.length, pendingReleases, pendingKyc, openTickets };
     },
 
-    // ----- Ledger (append-only) -----
+    // ----- Ledger -----
     async appendLedgerEntry(entry) {
       if (entry.provider_ref && ['deposit', 'refund', 'chargeback'].includes(entry.entry_type)) {
-        const dup = tables.ledger_entries.find(
-          (e) => e.provider_ref === entry.provider_ref && e.entry_type === entry.entry_type
-        );
+        const dup = tables.ledger_entries.find((e) => e.provider_ref === entry.provider_ref && e.entry_type === entry.entry_type);
         if (dup) return null;
       }
       const row = {
-        id: nextId('ledger_entries'),
-        user_id: Number(entry.user_id),
-        entry_type: entry.entry_type,
-        amount_minor: Number(entry.amount_minor),
-        currency: entry.currency,
-        ref: entry.ref || null,
-        provider_ref: entry.provider_ref || null,
-        metadata: entry.metadata || {},
-        actor: entry.actor,
-        created_at: nowIso()
+        id: nextId('ledger_entries'), user_id: Number(entry.user_id), entry_type: entry.entry_type,
+        amount_minor: Number(entry.amount_minor), currency: entry.currency,
+        ref: entry.ref || null, provider_ref: entry.provider_ref || null,
+        metadata: entry.metadata || {}, actor: entry.actor, created_at: nowIso()
       };
-      tables.ledger_entries.push(row);
-      return clone(row);
+      tables.ledger_entries.push(row); return clone(row);
     },
     async listLedgerEntries({ userId = null, type = null, currency = null, from = null, to = null, limit = 200 } = {}) {
       return tables.ledger_entries
-        .filter((e) =>
-          (!userId || e.user_id === Number(userId)) &&
-          (!type || e.entry_type === type) &&
-          (!currency || e.currency === currency) &&
-          (!from || new Date(e.created_at) >= new Date(from)) &&
-          (!to || new Date(e.created_at) <= new Date(to))
-        )
+        .filter((e) => (!userId || e.user_id === Number(userId)) && (!type || e.entry_type === type) && (!currency || e.currency === currency) && (!from || new Date(e.created_at) >= new Date(from)) && (!to || new Date(e.created_at) <= new Date(to)))
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
         .slice(0, Math.min(Number(limit) || 200, 1000))
         .map(clone);
     },
     async sumLedgerDeposits({ from, to, currency, provider }) {
       return tables.ledger_entries
-        .filter((e) =>
-          e.entry_type === 'deposit' &&
-          e.currency === currency &&
-          new Date(e.created_at) >= new Date(from) &&
-          new Date(e.created_at) <= new Date(to) &&
-          (e.metadata || {}).provider === provider
-        )
+        .filter((e) => e.entry_type === 'deposit' && e.currency === currency && new Date(e.created_at) >= new Date(from) && new Date(e.created_at) <= new Date(to) && (e.metadata || {}).provider === provider)
         .reduce((s, e) => s + Number(e.amount_minor), 0);
     },
     async sumPaidPayments({ from, to, currency, provider }) {
       return tables.payments
-        .filter((p) =>
-          p.status === 'paid' &&
-          p.currency === currency &&
-          new Date(p.created_at) >= new Date(from) &&
-          new Date(p.created_at) <= new Date(to) &&
-          (!provider || p.method === provider)
-        )
+        .filter((p) => p.status === 'paid' && p.currency === currency && new Date(p.created_at) >= new Date(from) && new Date(p.created_at) <= new Date(to) && (!provider || p.method === provider))
         .reduce((s, p) => s + Number(p.amount_minor || 0), 0);
     },
 
-    // ----- Approvals (maker-checker) -----
+    // ----- Approvals -----
     async createApprovalRequest(req) {
       const row = {
-        id: nextId('approval_requests'),
-        request_type: req.request_type,
-        entity_ref: req.entity_ref,
-        requested_by_user_id: Number(req.requested_by_user_id),
-        requested_by_email: req.requested_by_email,
-        payload: req.payload || {},
-        status: req.status || 'pending',
-        approved_by_user_id: null,
-        approved_by_email: null,
-        decided_at: null,
-        decision_notes: '',
-        totp_verified: false,
-        created_at: nowIso()
+        id: nextId('approval_requests'), request_type: req.request_type, entity_ref: req.entity_ref,
+        requested_by_user_id: Number(req.requested_by_user_id), requested_by_email: req.requested_by_email,
+        payload: req.payload || {}, status: req.status || 'pending', approved_by_user_id: null,
+        approved_by_email: null, decided_at: null, decision_notes: '', totp_verified: false, created_at: nowIso()
       };
-      tables.approval_requests.push(row);
-      return clone(row);
+      tables.approval_requests.push(row); return clone(row);
     },
-    async findApprovalById(id) {
-      return clone(tables.approval_requests.find((a) => a.id === Number(id)));
-    },
+    async findApprovalById(id) { return clone(tables.approval_requests.find((a) => a.id === Number(id))); },
     async listApprovals({ status = null, limit = 200 } = {}) {
-      return tables.approval_requests
-        .filter((a) => !status || a.status === status)
+      return tables.approval_requests.filter((a) => !status || a.status === status)
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
         .slice(0, Math.min(Number(limit) || 200, 1000))
         .map(clone);
@@ -801,17 +385,8 @@ export function createMemoryStore() {
     async decideApproval({ id, approved_by_user_id, approved_by_email, status, decision_notes, totp_verified }) {
       const a = tables.approval_requests.find((x) => x.id === Number(id) && x.status === 'pending');
       if (!a) return null;
-      if (a.requested_by_user_id === Number(approved_by_user_id)) {
-        throw new Error('Maker and checker must be different');
-      }
-      Object.assign(a, {
-        status,
-        approved_by_user_id: Number(approved_by_user_id),
-        approved_by_email,
-        decided_at: nowIso(),
-        decision_notes,
-        totp_verified
-      });
+      if (a.requested_by_user_id === Number(approved_by_user_id)) throw new Error('Maker and checker must be different');
+      Object.assign(a, { status, approved_by_user_id: Number(approved_by_user_id), approved_by_email, decided_at: nowIso(), decision_notes, totp_verified });
       return clone(a);
     }
   };
