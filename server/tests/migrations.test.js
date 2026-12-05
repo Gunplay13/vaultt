@@ -32,19 +32,21 @@ function createMockPool(initialVersions = []) {
   };
 }
 
+
 describe('database migrations', () => {
   it('applies each numbered migration once and releases the connection', async () => {
+    const EXPECTED_MIGRATIONS = ['001', '002', '003', '004', '005', '006', '007'];
     const mock = createMockPool();
     await runMigrations(mock.pool);
-    assert.deepEqual([...mock.versions], ['001', '002', '003', '004']);
+    assert.deepEqual([...mock.versions], EXPECTED_MIGRATIONS);
     assert.equal(mock.calls.filter(({ sql }) => sql.includes('CREATE TABLE IF NOT EXISTS users')).length, 1);
-    assert.equal(mock.calls.filter(({ sql }) => sql.startsWith('SELECT pg_advisory_xact_lock')).length, 5);
+    assert.equal(mock.calls.filter(({ sql }) => sql.startsWith('SELECT pg_advisory_xact_lock')).length, EXPECTED_MIGRATIONS.length + 1);
     assert.equal(mock.wasReleased(), true);
 
     mock.calls.length = 0;
     await runMigrations(mock.pool);
     assert.equal(mock.calls.filter(({ sql }) => sql.includes('CREATE TABLE IF NOT EXISTS users')).length, 0);
-    assert.equal(mock.calls.filter(({ sql }) => sql.startsWith('SELECT pg_advisory_xact_lock')).length, 5);
-    assert.deepEqual([...mock.versions], ['001', '002', '003', '004']);
+    assert.equal(mock.calls.filter(({ sql }) => sql.startsWith('SELECT pg_advisory_xact_lock')).length, EXPECTED_MIGRATIONS.length + 1);
+    assert.deepEqual([...mock.versions], EXPECTED_MIGRATIONS);
   });
 });
