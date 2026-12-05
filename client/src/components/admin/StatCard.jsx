@@ -1,3 +1,4 @@
+
 export default function StatCard({ label, value, hint }) {
   return (
     <div className="card">
