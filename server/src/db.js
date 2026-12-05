@@ -86,25 +86,16 @@ function createPgStore() {
       return (await q(`UPDATE users SET ${sets} WHERE id = $1 RETURNING *`, [Number(id), ...keys.map((k) => patch[k])])).rows[0] || null;
     },
     async createSession({ sessionId, userId, expiresAt }) {
-      return (await q(
-        'INSERT INTO auth_sessions (session_id, user_id, expires_at) VALUES ($1,$2,$3) RETURNING *',
-        [sessionId, Number(userId), expiresAt]
-      )).rows[0];
+      return (await q('INSERT INTO auth_sessions (session_id, user_id, expires_at) VALUES ($1,$2,$3) RETURNING *', [sessionId, Number(userId), expiresAt])).rows[0];
     },
     async findSession(sessionId) {
       return (await q('SELECT * FROM auth_sessions WHERE session_id = $1', [sessionId])).rows[0] || null;
     },
     async revokeSession(sessionId) {
-      return (await q(
-        'UPDATE auth_sessions SET revoked_at = NOW() WHERE session_id = $1 AND revoked_at IS NULL',
-        [sessionId]
-      )).rowCount > 0;
+      return (await q('UPDATE auth_sessions SET revoked_at = NOW() WHERE session_id = $1 AND revoked_at IS NULL', [sessionId])).rowCount > 0;
     },
     async revokeUserSessions(userId) {
-      return (await q(
-        'UPDATE auth_sessions SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL',
-        [Number(userId)]
-      )).rowCount;
+      return (await q('UPDATE auth_sessions SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL', [Number(userId)])).rowCount;
     },
     async getLoginAttempt(attemptKey) {
       return (await q('SELECT * FROM auth_login_attempts WHERE attempt_key = $1', [attemptKey])).rows[0] || null;
@@ -116,10 +107,7 @@ function createPgStore() {
         await client.query('BEGIN');
         await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [attemptKey]);
         const now = new Date();
-        const current = (await client.query(
-          'SELECT failures, last_failed_at FROM auth_login_attempts WHERE attempt_key = $1 FOR UPDATE',
-          [attemptKey]
-        )).rows[0];
+        const current = (await client.query('SELECT failures, last_failed_at FROM auth_login_attempts WHERE attempt_key = $1 FOR UPDATE', [attemptKey])).rows[0];
         const withinWindow = current && now.getTime() - new Date(current.last_failed_at).getTime() < 30 * 60 * 1000;
         const failures = withinWindow ? Number(current.failures) + 1 : 1;
         const lockSeconds = failures < 5 ? 0 : Math.min(900, 30 * (2 ** (failures - 5)));
@@ -337,10 +325,8 @@ function createPgStore() {
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
-        const row = (await client.query(
-          'INSERT INTO support_messages (ticket_id, sender_user_id, sender_role, body) VALUES ($1,$2,$3,$4) RETURNING *',
-          [Number(d.ticket_id), Number(d.sender_user_id), d.sender_role, d.body]
-        )).rows[0];
+        const row = (await client.query('INSERT INTO support_messages (ticket_id, sender_user_id, sender_role, body) VALUES ($1,$2,$3,$4) RETURNING *',
+          [Number(d.ticket_id), Number(d.sender_user_id), d.sender_role, d.body])).rows[0];
         const attachments = [];
         for (const attachment of d.attachments || []) {
           const saved = (await client.query(
@@ -349,10 +335,8 @@ function createPgStore() {
           )).rows[0];
           attachments.push(saved);
         }
-        await client.query(
-          'UPDATE support_tickets SET status = $2, updated_at = NOW() WHERE id = $1',
-          [Number(d.ticket_id), d.ticket_status || (d.sender_role === 'admin' ? 'awaiting_client' : 'open')]
-        );
+        await client.query('UPDATE support_tickets SET status = $2, updated_at = NOW() WHERE id = $1',
+          [Number(d.ticket_id), d.ticket_status || (d.sender_role === 'admin' ? 'awaiting_client' : 'open')]);
         await client.query('COMMIT');
         return { ...row, attachments };
       } catch (error) {
@@ -368,8 +352,7 @@ function createPgStore() {
           COALESCE((SELECT json_agg(json_build_object('id', a.id, 'filename', a.filename, 'mime_type', a.mime_type, 'size_bytes', a.size_bytes) ORDER BY a.id)
             FROM support_attachments a WHERE a.message_id = m.id), '[]'::json) AS attachments
          FROM support_messages m JOIN users u ON u.id = m.sender_user_id
-         WHERE m.ticket_id = $1 ORDER BY m.id ASC`,
-        [Number(ticketId)]
+         WHERE m.ticket_id = $1 ORDER BY m.id ASC`, [Number(ticketId)]
       )).rows;
     },
     async listSupportMessagesSince(ticketId, afterId = 0) {
@@ -378,16 +361,14 @@ function createPgStore() {
           COALESCE((SELECT json_agg(json_build_object('id', a.id, 'filename', a.filename, 'mime_type', a.mime_type, 'size_bytes', a.size_bytes) ORDER BY a.id)
             FROM support_attachments a WHERE a.message_id = m.id), '[]'::json) AS attachments
          FROM support_messages m JOIN users u ON u.id = m.sender_user_id
-         WHERE m.ticket_id = $1 AND m.id > $2 ORDER BY m.id ASC`,
-        [Number(ticketId), Number(afterId)]
+         WHERE m.ticket_id = $1 AND m.id > $2 ORDER BY m.id ASC`, [Number(ticketId), Number(afterId)]
       )).rows;
     },
     async findSupportAttachmentById(id) {
       return (await q(
         `SELECT a.*, t.user_id AS ticket_user_id
          FROM support_attachments a JOIN support_tickets t ON t.id = a.ticket_id
-         WHERE a.id = $1`,
-        [Number(id)]
+         WHERE a.id = $1`, [Number(id)]
       )).rows[0] || null;
     },
 
@@ -469,8 +450,7 @@ function createPgStore() {
       return rows[0] || null;
     },
 
-    async listLedgerEntries({ userId = null, type = null, currency = null,
-                              from = null, to = null, limit = 200 } = {}) {
+    async listLedgerEntries({ userId = null, type = null, currency = null, from = null, to = null, limit = 200 } = {}) {
       const clauses = []; const params = [];
       if (userId)   { params.push(userId);   clauses.push(`user_id = $${params.length}`); }
       if (type)     { params.push(type);     clauses.push(`entry_type = $${params.length}`); }
@@ -498,6 +478,18 @@ function createPgStore() {
       return Number(rows[0].total);
     },
 
+    async sumPaidPayments({ from, to, currency, provider }) {
+      const { rows } = await q(
+        `SELECT COALESCE(SUM(amount_minor), 0)::bigint AS total
+         FROM payments
+         WHERE status = 'paid' AND currency = $1
+           AND created_at >= $2 AND created_at <= $3
+           AND ($4::text IS NULL OR method = $4)`,
+        [currency, from, to, provider || null]
+      );
+      return Number(rows[0].total);
+    },
+
     // ----- Approvals -----
     async createApprovalRequest(req) {
       const { rows } = await q(
@@ -511,9 +503,7 @@ function createPgStore() {
     },
 
     async findApprovalById(id) {
-      const { rows } = await q(
-        `SELECT * FROM approval_requests WHERE id = $1`, [id]
-      );
+      const { rows } = await q(`SELECT * FROM approval_requests WHERE id = $1`, [id]);
       return rows[0] || null;
     },
 
